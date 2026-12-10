@@ -36,3 +36,5 @@ button:not(:disabled):active{scale:.97;transition:scale .12s cubic-bezier(.32,.7
 
 /* no visible scroll bars (scrolling still works) */
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+
+footer a{display:inline-block;min-height:44px;line-height:44px}
