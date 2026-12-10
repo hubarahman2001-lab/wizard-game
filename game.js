@@ -1,5 +1,9 @@
 /* © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. */
 import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
 
 // ---------- renderer, sky, light ----------
@@ -8,7 +12,9 @@ renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.shadowMap.enabl
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070b24);scene.fog=new THREE.FogExp2(0x101640,.011);
 const camera=new THREE.PerspectiveCamera(55,1,.1,600);
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?72:55;camera.updateProjectionMatrix();}
+let composer,bloom;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);if(composer){composer.setSize(w,h);bloom.resolution.set(w/2,h/2);}camera.aspect=w/h;camera.fov=w<h?72:55;camera.updateProjectionMatrix();}
+composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.55,.7,.82);composer.addPass(bloom);composer.addPass(new OutputPass());
 addEventListener('resize',resize);resize();
 const sky=new THREE.Mesh(new THREE.SphereGeometry(300,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
   vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -249,7 +255,7 @@ function nova(){
     if(s.fired)rune.material.opacity=Math.max(0,1-(s.t-1.1)*1.4);}};
 }
 function blast(){
-  const o=wiz.position;SFX.nova();shake=Math.max(shake,1.5);shakeT=1;$('#flash').style.opacity=.9;flashAt(o.x,3,o.z,0xffe7a0,40);
+  const o=wiz.position;SFX.nova();shake=Math.max(shake,1.5);shakeT=1;$('#flash').style.opacity=.7;flashAt(o.x,3,o.z,0xffe7a0,40);
   ring(o.x,o.z,0xffd36b,34,56,2);setTimeout(()=>ring(o.x,o.z,0xb18cff,26,48,1.6),140);
   emit(o.x,1.5,o.z,500,{sp:26,col:[1,.85,.4],s:1.3,life:1.8,grav:.3,drag:1.2});emit(o.x,1.5,o.z,300,{sp:16,col:[.65,.45,1],s:1.6,life:2.2,grav:-.2,drag:.8});
   blocks.forEach(b=>{if(b.st===4)return;const dx=b.x-o.x,dz=b.z-o.z,d=Math.hypot(dx,dz);if(d<46){const f=1-d/60,m=d||1;wake(b,dx/m*24*f+rnd(-2,2),9*f+rnd(0,5),dz/m*24*f+rnd(-2,2));}});wakeAbove();
@@ -288,7 +294,7 @@ function frame(){
   pMat.uniforms.uScale.value=innerHeight*.9;
   writeBlocks();
   let fallen=0;for(const b of blocks)if(b.st!==0||Math.abs(b.x-b.ox)>.5||Math.abs(b.y-b.oy)>.5||Math.abs(b.z-b.oz)>.5)fallen++;$('#fallen').textContent='Fallen '+Math.round(fallen/blocks.length*100)+'%';
-  renderer.render(scene,camera);requestAnimationFrame(frame);
+  bloom.strength=.5+Math.min(.55,flashI/60);composer.render();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 window.__wiz={cast:(i,x,y)=>{pick(i);ndc.set(x,y);aim();cool=0;cast();},blocks:()=>blocks.length};

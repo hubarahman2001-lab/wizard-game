@@ -8,3 +8,6 @@ A moonlit meadow with a crumbling stone tower and seven spells to knock it down:
 © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.
 
 The bundled Three.js library in `vendor/` keeps its own licence (`vendor/THREE-LICENSE.txt`).
+
+## Fonts
+Fonts are bundled in `fonts/` (free, SIL Open Font Licence), so the app makes no outside font requests.
