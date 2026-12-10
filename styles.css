@@ -28,3 +28,5 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font-fam
 #intro small{margin-top:18px;color:#9d96cc;font-size:15px;max-width:380px}
 .foot{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));text-align:center;font-size:13px;color:#8d86bb;z-index:4;pointer-events:none}.foot a{color:var(--gold);pointer-events:auto}
 @media(prefers-reduced-motion:reduce){#flash{display:none}}
+
+/* a11y baseline */:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #111}
