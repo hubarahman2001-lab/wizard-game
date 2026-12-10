@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="copyright" content="© 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.">
+<title>Wizard's Meadow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23120f3a'/%3E%3Cpath d='M16 4 22 24H10z' fill='%237b5cff'/%3E%3Ccircle cx='16' cy='26' r='3' fill='%23ffd36b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="flash"></div>
+<div id="hud" class="hide">
+  <div class="plate"><b>Wizard's Meadow</b><span id="fallen">Fallen 0%</span></div>
+  <div class="btns"><button class="rb" id="reset" aria-label="Rebuild the ruins"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7M3.5 3.5v3.8h3.8"/></svg></button><button class="rb" id="snd" aria-label="Sound on or off"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h2.5L8.5 3.5v9L5 9.5H2.5z"/><path id="sndw" d="M11 5.5a3.5 3.5 0 0 1 0 5"/></svg></button></div>
+</div>
+<div id="bar" class="hide" role="toolbar" aria-label="Spells"></div>
+<div id="tip" class="hide"></div>
+<section id="intro">
+  <div class="moon"></div>
+  <h1>Wizard's Meadow</h1>
+  <p>A moonlit meadow, a crumbling tower, and seven spells. Pick a spell below, then tap or click where you want to cast it. Knock the whole ruin down.</p>
+  <button id="begin"><span>Enter the meadow</span></button>
+  <small>Tip: press 1 to 7 to switch spells. The seventh one needs a moment to charge.</small>
+</section>
+<footer class="foot">© 2026 Huba Rahman · <a href="https://hubarahman2001-lab.github.io/portfolio/">See more of my work</a></footer>
+<script type="module" src="game.js"></script>
+</body>
+</html>
