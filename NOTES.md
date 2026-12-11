@@ -3,3 +3,5 @@ Test: open the live link, tap "Enter the meadow", cast each spell at the tower. 
 Tested only with a fake mouse and a software renderer; try it on a phone.
 - Wizard walks: on-screen stick or W A S D / arrows, camera follows, dust and sparkle trail, walk bob, shooting stars. Test: Enter the meadow, hold D.
 - 11 Dec: new wizard model (face, beard, arms, bent hat) and animation (breathing, blinks, walk swing, cast wind-up, hat and beard lag). Test: open the page, press Enter, walk with W A S D and cast with a tap.
+
+- Meadow now alive: grass sways in the wind, bats flap across the moon, wizard sits higher on screen above the spell bar. Test: open, watch grass and sky; walk with WASD.

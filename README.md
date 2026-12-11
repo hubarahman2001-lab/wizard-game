@@ -16,3 +16,6 @@ Fonts are bundled in `fonts/` (free, SIL Open Font Licence), so the app makes no
 Checked on 10 Dec 2026 against the free design skills saved in the tool book, read in full: Emil Kowalski's animation review rules (strong ease-out curves, no animation from scale 0, no ease-in on UI, press scale 0.97, reduced motion respected) and Charles' design-principles floors (44px touch targets, 12px minimum text, 16px inputs, hover effects only on real pointers, visible focus, pinch-zoom never locked). Plus the house rules in RULEBOOK.md: drawn SVG icons instead of emoji, self-hosted fonts, its own look.
 
 Added 11 Dec 2026: the wizard was rebuilt with the "hero character" recipe from threejs-game-skills (MIT, authoring-recipes.md read in full): robe with folds, belt, sash, shoulders, two arms with hands, face with eyes, brows and moustache, long beard, bent hat with band, every moving part its own joint. Animation follows its game-feel notes read from the same repo (anticipation, follow-through, lag): breathing, blinking, a walk swing, a wind-up and throw on every cast, and a hat tip and beard that lag behind when he moves.
+
+## Alive meadow
+Grass sways in a gentle wind, bats flap across the moonlit sky, and the camera keeps the wizard clear of the spell bar.

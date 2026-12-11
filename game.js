@@ -13,7 +13,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x070b24);scene.fog=new THREE.FogExp2(0x101640,.011);
 const camera=new THREE.PerspectiveCamera(55,1,.1,600);
 let composer,bloom;
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);if(composer){composer.setSize(w,h);bloom.resolution.set(w/2,h/2);}camera.aspect=w/h;camera.fov=w<h?72:55;camera.updateProjectionMatrix();}
+function resize(){const w=innerWidth,h=innerHeight;camera.setViewOffset(w,h,0,Math.round(h*.14),w,h);renderer.setSize(w,h,false);if(composer){composer.setSize(w,h);bloom.resolution.set(w/2,h/2);}camera.aspect=w/h;camera.fov=w<h?72:55;camera.updateProjectionMatrix();}
 composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.55,.7,.82);composer.addPass(bloom);composer.addPass(new OutputPass());
 addEventListener('resize',resize);resize();
 const sky=new THREE.Mesh(new THREE.SphereGeometry(300,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
@@ -35,9 +35,9 @@ function noiseTex(base,vary,rep,size=256,line){const c=document.createElement('c
   if(line){x.strokeStyle=line;x.lineWidth=5;x.strokeRect(0,0,size,size);}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({map:noiseTex('#26402f','110,170,120',40),roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const dm=new THREE.Object3D();
+const dm=new THREE.Object3D(),GT={value:0};
 (function meadow(){
-  const n=2600,g=new THREE.ConeGeometry(.09,.55,4),m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),im=new THREE.InstancedMesh(g,m,n),c=new THREE.Color();
+  const n=2600,g=new THREE.ConeGeometry(.09,.55,4),m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),im=(m.onBeforeCompile=sh=>{sh.uniforms.uT=GT;sh.vertexShader=sh.vertexShader.replace(/void main\(\)\s*\{/,'uniform float uT;\nvoid main(){').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat gh=clamp((position.y+.275)/.55,0.,1.);vec4 gw=instanceMatrix*vec4(position,1.);float gs=sin(uT*1.7+gw.x*.55+gw.z*.45)*.16+sin(uT*3.3+gw.x*1.4+gw.z*.7)*.06;transformed.x+=gs*gh*gh;transformed.z+=gs*.55*gh*gh;');},new THREE.InstancedMesh(g,m,n)),c=new THREE.Color();
   for(let i=0;i<n;i++){let x,z;do{x=rnd(-45,45);z=rnd(-40,18);}while(Math.abs(x)<19&&z<-12&&z>-25);dm.position.set(x,.25,z);dm.rotation.set(rnd(-.2,.2),rnd(0,6),rnd(-.2,.2));dm.scale.setScalar(rnd(.7,1.8));dm.updateMatrix();im.setMatrixAt(i,dm.matrix);c.setHSL(rnd(.28,.4),rnd(.4,.6),rnd(.2,.34));im.setColorAt(i,c);}
   scene.add(im);
   const fg=new THREE.SphereGeometry(.09,6,5),fm=new THREE.MeshBasicMaterial({color:0xffffff}),fl=new THREE.InstancedMesh(fg,fm,220),cols=[0xffd36b,0xff9ec4,0xb6a0ff,0xffffff];
@@ -48,6 +48,10 @@ const dm=new THREE.Object3D();
     for(let k=0;k<4;k++){const c2=new THREE.Mesh(tg,tm);c2.position.y=1.6+k*1.3*s*.5;c2.scale.set(s*(1.5-k*.28),s*.8,s*(1.5-k*.28));c2.castShadow=true;t.add(c2);}
     const tr=new THREE.Mesh(trunk,trm);tr.scale.y=2*s;tr.position.y=s;t.add(tr);t.position.set(x,0,z);scene.add(t);}
 })();
+// bats flapping across the moonlit sky
+const bats=[];(function(){const bm=new THREE.MeshBasicMaterial({color:0x0b0a18,side:THREE.DoubleSide,fog:false});
+  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, .9,.25,.1, 1.5,-.1,.35, 0,0,0, 1.5,-.1,.35, .8,-.35,.3, 0,0,0, .8,-.35,.3, .3,-.3,.1],3));
+  for(let i=0;i<7;i++){const g=new THREE.Group(),l=new THREE.Mesh(wg,bm),r=new THREE.Mesh(wg,bm),b=new THREE.Mesh(new THREE.SphereGeometry(.16,6,5),bm);r.scale.x=-1;b.scale.set(1,.9,1.6);g.add(l,r,b);g.scale.setScalar(rnd(.8,1.5));scene.add(g);bats.push({g,l,r,ph:rnd(0,6.28),sp:rnd(.12,.25),R:rnd(16,34),cx:rnd(-12,12),cy:rnd(15,24),cz:rnd(-52,-38),f:rnd(9,14)});}})();
 const shoot=[];
 for(let i=0;i<3;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,0],3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,fog:false,blending:THREE.AdditiveBlending}));l.frustumCulled=false;scene.add(l);shoot.push({l,t:-rnd(1,6),p:new THREE.Vector3(),v:new THREE.Vector3()});}
 function stepStars(dt){shoot.forEach(s=>{s.t+=dt;if(s.t<0){s.l.material.opacity=0;return;}if(s.t===dt||s.t-dt<0){s.p.set(rnd(-120,120),rnd(90,150),-rnd(150,230));s.v.set(rnd(60,110)*(Math.random()<.5?-1:1),-rnd(25,45),rnd(-10,10));}
@@ -351,6 +355,7 @@ function frame(){
   const dt=Math.min(.033,clock.getDelta());t0+=dt;
   cool=Math.max(0,cool-dt);[...bar.children].forEach((b,i)=>{b.lastChild.style.transform='scaleY('+(i===cur?cool/coolMax:0)+')';});
   if(casting&&casting.fn(dt,casting)){casting=null;}else if(casting)casting.t+=dt;
+  GT.value=t0;bats.forEach(b=>{const t=t0*b.sp+b.ph,x=b.cx+Math.cos(t)*b.R,z=b.cz+Math.sin(t*1.3)*6,y=b.cy+Math.sin(t*2.1)*2.2;b.g.position.set(x,y,z);b.g.rotation.y=-Math.atan2(-Math.sin(t)*b.R,-Math.sin(t*1.3)*7.8)+Math.PI/2;const f=Math.sin(t0*b.f+b.ph)*.8;b.l.rotation.z=f;b.r.rotation.z=-f;});
   stepStars(dt);physics(dt);physics(dt);updateProj(dt);updateParticles(dt);aim();
   reticle.scale.setScalar(1+Math.sin(t0*6)*.08);reticle.material.color.set(SP[cur].c);
   {let d=(wiz.userData.yaw??Math.PI)-wiz.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));wiz.rotation.y+=d*clamp(dt*8,0,1);}walk(dt);
@@ -365,7 +370,7 @@ function frame(){
   shakeT=Math.max(0,shakeT-dt);shake=Math.max(0,shake-dt*(shakeT>0?.15:1.6));
   // camera follows directly behind the wizard and aims at it, so the wizard is always centered and can never walk off-screen
   const portrait=innerWidth<innerHeight,bx=wiz.position.x,by=portrait?5:3.6,bz=(portrait?15:11.5)+(wiz.position.z-5)*.55;
-  camera.position.set(bx+Math.sin(t0*.2)*.6+rnd(-shake,shake)*.35,by+rnd(-shake,shake)*.35,bz);camera.lookAt(wiz.position.x,portrait?4:2.7,-12);
+  camera.position.set(bx+Math.sin(t0*.2)*.6+rnd(-shake,shake)*.35,by+rnd(-shake,shake)*.35,bz);camera.lookAt(wiz.position.x,portrait?3.4:2.2,-12);
   pMat.uniforms.uScale.value=innerHeight*.9;
   writeBlocks();
   let fallen=0;for(const b of blocks)if(b.st!==0||Math.abs(b.x-b.ox)>.5||Math.abs(b.y-b.oy)>.5||Math.abs(b.z-b.oz)>.5)fallen++;$('#fallen').textContent='Fallen '+Math.round(fallen/blocks.length*100)+'%';
