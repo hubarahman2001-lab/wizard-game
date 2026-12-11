@@ -363,8 +363,9 @@ function frame(){
   const fl=$('#flash');if(+fl.style.opacity>0)fl.style.opacity=Math.max(0,+fl.style.opacity-dt*2.4);
   ff.material.opacity=1;for(let i=0;i<FF;i++){ffPh[i]+=dt;ffPos[i*3]+=Math.sin(ffPh[i]*.7+i)*dt*.5;ffPos[i*3+1]+=Math.cos(ffPh[i]*.9+i)*dt*.3;}ffGeo.attributes.position.needsUpdate=true;
   shakeT=Math.max(0,shakeT-dt);shake=Math.max(0,shake-dt*(shakeT>0?.15:1.6));
-  const portrait=innerWidth<innerHeight,bx=wiz.position.x*.8,by=portrait?5:3.6,bz=(portrait?15:11.5)+(wiz.position.z-5)*.55;
-  camera.position.set(bx+Math.sin(t0*.2)*.6+rnd(-shake,shake)*.35,by+rnd(-shake,shake)*.35,bz);camera.lookAt(wiz.position.x*.5,portrait?4:2.7,-12);
+  // camera follows directly behind the wizard and aims at it, so the wizard is always centered and can never walk off-screen
+  const portrait=innerWidth<innerHeight,bx=wiz.position.x,by=portrait?5:3.6,bz=(portrait?15:11.5)+(wiz.position.z-5)*.55;
+  camera.position.set(bx+Math.sin(t0*.2)*.6+rnd(-shake,shake)*.35,by+rnd(-shake,shake)*.35,bz);camera.lookAt(wiz.position.x,portrait?4:2.7,-12);
   pMat.uniforms.uScale.value=innerHeight*.9;
   writeBlocks();
   let fallen=0;for(const b of blocks)if(b.st!==0||Math.abs(b.x-b.ox)>.5||Math.abs(b.y-b.oy)>.5||Math.abs(b.z-b.oz)>.5)fallen++;$('#fallen').textContent='Fallen '+Math.round(fallen/blocks.length*100)+'%';
