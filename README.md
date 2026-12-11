@@ -2,7 +2,7 @@
 
 # Wizard's Meadow
 
-A moonlit meadow with a crumbling stone tower and seven spells to knock it down: Fireball, Frost, Lightning, Gale, Quake, Levitate and Arcane Nova. Pick a spell (tap the bar or press 1 to 7), then tap or click where you want to cast it.
+Walk the wizard around with the on-screen stick or W A S D. A moonlit meadow with a crumbling stone tower and seven spells to knock it down: Fireball, Frost, Lightning, Gale, Quake, Levitate and Arcane Nova. Pick a spell (tap the bar or press 1 to 7), then tap or click where you want to cast it.
 
 ## Copyright
 © 2026 Huba Rahman. All rights reserved. Do not copy, reuse or sell.
