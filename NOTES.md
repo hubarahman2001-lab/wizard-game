@@ -9,3 +9,5 @@ Tested only with a fake mouse and a software renderer; try it on a phone.
 - Atmosphere: flickering torches with real light, floating glowing runes around the tower, drifting mist layers, mossy cracked stone texture, moonlit pond (west side). Test: open and walk left to see the pond.
 
 - Wizard redone: flowing cape with glowing star constellation and gold trim that sways, bell sleeves with gold cuffs, star-and-moon hat with curled brim, gold-ringed staff with prongs, cool rim light.
+
+- Real grass tufts (curved blades) replace the thin spikes; bigger fire and frost hits with a rising fire column and extra rings; wizard has a bigger head, cheeks and a mouth that opens when casting; pond toned to deep blue water. Test: cast spell 1 at the ground.
