@@ -52,6 +52,23 @@ const dm=new THREE.Object3D(),GT={value:0};
 const bats=[];(function(){const bm=new THREE.MeshBasicMaterial({color:0x0b0a18,side:THREE.DoubleSide,fog:false});
   const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, .9,.25,.1, 1.5,-.1,.35, 0,0,0, 1.5,-.1,.35, .8,-.35,.3, 0,0,0, .8,-.35,.3, .3,-.3,.1],3));
   for(let i=0;i<7;i++){const g=new THREE.Group(),l=new THREE.Mesh(wg,bm),r=new THREE.Mesh(wg,bm),b=new THREE.Mesh(new THREE.SphereGeometry(.16,6,5),bm);r.scale.x=-1;b.scale.set(1,.9,1.6);g.add(l,r,b);g.scale.setScalar(rnd(.8,1.5));scene.add(g);bats.push({g,l,r,ph:rnd(0,6.28),sp:rnd(.12,.25),R:rnd(16,34),cx:rnd(-12,12),cy:rnd(15,24),cz:rnd(-52,-38),f:rnd(9,14)});}})();
+// ---------- atmosphere: torches, drifting mist, glowing runes, a moonlit pond ----------
+const GL=glowTex('rgba(255,235,170,1)','rgba(255,120,30,.45)'),torches=[];
+(function(){const pm=new THREE.MeshStandardMaterial({color:0x3a2a1c,roughness:.9}),bm=new THREE.MeshStandardMaterial({color:0x6b5a46,roughness:.5,metalness:.5});
+  [[-6.5,-16],[6.5,-16],[-3.2,-15.4],[3.2,-15.4],[-13,-17],[12,-17]].forEach(([x,z],i)=>{const g=new THREE.Group(),post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,1.5,6),pm),bowl=new THREE.Mesh(new THREE.CylinderGeometry(.28,.14,.24,8),bm);post.position.y=.75;bowl.position.y=1.55;g.add(post,bowl);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GL,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.y=1.95;sp.scale.set(1.6,2.1,1);g.add(sp);
+    const L=new THREE.PointLight(0xff9a40,8,11,1.8);L.position.y=2.1;g.add(L);g.position.set(x,0,z);scene.add(g);torches.push({sp,L,ph:rnd(0,6),x,z});});})();
+const mistT=(()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.clearRect(0,0,S,S);for(let i=0;i<16;i++){const cx=rnd(0,S),cy=rnd(0,S),r=rnd(30,80);for(const ox of[-S,0,S]){const gr=x.createRadialGradient(cx+ox,cy,0,cx+ox,cy,r);gr.addColorStop(0,'rgba(150,170,255,.16)');gr.addColorStop(1,'rgba(170,185,255,0)');x.fillStyle=gr;x.fillRect(cx+ox-r,cy-r,r*2,r*2);}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;})();
+const mists=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(130,70),new THREE.MeshBasicMaterial({map:mistT.clone(),transparent:true,opacity:.1-i*.012,depthWrite:false,fog:false,blending:THREE.NormalBlending}));m.material.map.needsUpdate=true;m.material.map.repeat.set(2.4,1.3);m.rotation.x=-Math.PI/2;m.position.set(0,.15+i*.2,-14);m.renderOrder=2;scene.add(m);mists.push({m,sx:rnd(.004,.012)*(i%2?1:-1),sz:rnd(.002,.006)});}
+const runeT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle='#bffcff';x.lineWidth=7;x.lineCap='round';x.shadowColor='#6ff';x.shadowBlur=18;x.beginPath();const n=3+Math.floor(rnd(2,4));let px=64,py=18;x.moveTo(px,py);for(let i=0;i<n;i++){px=rnd(30,98);py=18+(i+1)*(92/n);x.lineTo(px,py);}x.stroke();x.beginPath();x.arc(64,64,52,0,6.3);x.lineWidth=3;x.stroke();return new THREE.CanvasTexture(c);});
+const runes=[];for(let i=0;i<14;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:runeT(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9}));sp.scale.setScalar(rnd(.9,1.5));scene.add(sp);runes.push({sp,a:i/14*6.283,R:rnd(4.5,7),y:rnd(3,11),sp2:rnd(.18,.34)*(i%2?1:-1),ph:rnd(0,6)});}
+const pondM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:GT},vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 v;uniform float uT;void main(){float r=length(v)*2.;float edge=smoothstep(1.,.78,r);float rip=sin(r*34.-uT*2.)*.5+.5;float sp=pow(max(0.,sin(v.x*70.+uT*1.3)*sin(v.y*60.-uT)),6.);vec3 deep=vec3(.03,.06,.2),lite=vec3(.2,.35,.75);vec3 c=mix(deep,lite,.35+.25*rip);float glint=smoothstep(.22,0.,length(v-vec2(.16,-.2)))*.9;c+=vec3(1.,.95,.78)*glint*(.7+.3*sin(uT*2.+v.x*30.))+vec3(.6,.8,1.)*sp*.55;gl_FragColor=vec4(c,edge*.92);}'});
+const pond=new THREE.Mesh(new THREE.CircleGeometry(7,48),pondM);pond.rotation.x=-Math.PI/2;pond.position.set(-15,.04,4);pond.scale.set(1,.7,1);pond.renderOrder=1;scene.add(pond);
+function stepAtmos(t){torches.forEach(o=>{const f=.75+Math.sin(t*13+o.ph)*.12+Math.sin(t*23+o.ph*2)*.08+Math.random()*.06;o.sp.scale.set(1.4*f,2.1*f,1);o.L.intensity=8*f;});
+  mists.forEach(o=>{const m=o.m.material.map;m.offset.x+=o.sx*.016;m.offset.y+=o.sz*.016;});
+  runes.forEach(o=>{o.a+=o.sp2*.016;o.sp.position.set(Math.cos(o.a)*o.R,o.y+Math.sin(t*.9+o.ph)*.6,-19+Math.sin(o.a)*o.R);o.sp.material.opacity=.55+Math.sin(t*2.2+o.ph)*.35;});}
 const shoot=[];
 for(let i=0;i<3;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,0],3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,fog:false,blending:THREE.AdditiveBlending}));l.frustumCulled=false;scene.add(l);shoot.push({l,t:-rnd(1,6),p:new THREE.Vector3(),v:new THREE.Vector3()});}
 function stepStars(dt){shoot.forEach(s=>{s.t+=dt;if(s.t<0){s.l.material.opacity=0;return;}if(s.t===dt||s.t-dt<0){s.p.set(rnd(-120,120),rnd(90,150),-rnd(150,230));s.v.set(rnd(60,110)*(Math.random()<.5?-1:1),-rnd(25,45),rnd(-10,10));}
@@ -61,8 +78,15 @@ const ffGeo=new THREE.BufferGeometry();ffGeo.setAttribute('position',new THREE.B
 const ff=new THREE.Points(ffGeo,new THREE.PointsMaterial({map:glowTex('rgba(255,250,170,1)','rgba(255,220,90,.35)'),size:.7,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(ff);
 
 // ---------- the ruin: unit blocks ----------
-const stoneMap=noiseTex('#8c91a6','255,255,255',1,128,'rgba(40,44,70,.7)');
-const blockGeo=new THREE.BoxGeometry(.97,.97,.97),blockMat=new THREE.MeshStandardMaterial({map:stoneMap,roughness:.92,color:0xffffff});
+function stoneTex(){const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,'#9aa0b8');g.addColorStop(1,'#7c829c');x.fillStyle=g;x.fillRect(0,0,S,S);
+  for(let i=0;i<5200;i++){x.fillStyle='rgba('+(Math.random()<.5?'255,255,255':'20,24,50')+','+rnd(.04,.16)+')';x.fillRect(rnd(0,S),rnd(0,S),rnd(1,4),rnd(1,4));}
+  for(let k=0;k<9;k++){const cx=rnd(0,S),cy=rnd(0,S),r=rnd(14,40),gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(60,150,90,.38)');gr.addColorStop(1,'rgba(60,150,90,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2);}
+  x.strokeStyle='rgba(18,20,40,.55)';x.lineWidth=1.6;for(let k=0;k<3;k++){x.beginPath();let px=rnd(20,S-20),py=rnd(20,S-20);x.moveTo(px,py);for(let j=0;j<7;j++){px+=rnd(-18,18);py+=rnd(6,20);x.lineTo(px,py);}x.stroke();}
+  x.lineWidth=9;x.strokeStyle='rgba(25,28,52,.8)';x.strokeRect(0,0,S,S);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.18)';x.strokeRect(6,6,S-12,S-12);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
+const stoneMap=stoneTex();
+const blockGeo=new THREE.BoxGeometry(.97,.97,.97),blockMat=new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:2.2,roughness:.88,color:0xffffff});
 let blocks=[],heights=new Map(),mesh=null;
 function layout(){
   const L=[],add=(x,y,z)=>L.push([x,y,z]);
@@ -355,7 +379,7 @@ function frame(){
   const dt=Math.min(.033,clock.getDelta());t0+=dt;
   cool=Math.max(0,cool-dt);[...bar.children].forEach((b,i)=>{b.lastChild.style.transform='scaleY('+(i===cur?cool/coolMax:0)+')';});
   if(casting&&casting.fn(dt,casting)){casting=null;}else if(casting)casting.t+=dt;
-  GT.value=t0;bats.forEach(b=>{const t=t0*b.sp+b.ph,x=b.cx+Math.cos(t)*b.R,z=b.cz+Math.sin(t*1.3)*6,y=b.cy+Math.sin(t*2.1)*2.2;b.g.position.set(x,y,z);b.g.rotation.y=-Math.atan2(-Math.sin(t)*b.R,-Math.sin(t*1.3)*7.8)+Math.PI/2;const f=Math.sin(t0*b.f+b.ph)*.8;b.l.rotation.z=f;b.r.rotation.z=-f;});
+  GT.value=t0;stepAtmos(t0);bats.forEach(b=>{const t=t0*b.sp+b.ph,x=b.cx+Math.cos(t)*b.R,z=b.cz+Math.sin(t*1.3)*6,y=b.cy+Math.sin(t*2.1)*2.2;b.g.position.set(x,y,z);b.g.rotation.y=-Math.atan2(-Math.sin(t)*b.R,-Math.sin(t*1.3)*7.8)+Math.PI/2;const f=Math.sin(t0*b.f+b.ph)*.8;b.l.rotation.z=f;b.r.rotation.z=-f;});
   stepStars(dt);physics(dt);physics(dt);updateProj(dt);updateParticles(dt);aim();
   reticle.scale.setScalar(1+Math.sin(t0*6)*.08);reticle.material.color.set(SP[cur].c);
   {let d=(wiz.userData.yaw??Math.PI)-wiz.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));wiz.rotation.y+=d*clamp(dt*8,0,1);}walk(dt);

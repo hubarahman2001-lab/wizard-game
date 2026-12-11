@@ -19,3 +19,6 @@ Added 11 Dec 2026: the wizard was rebuilt with the "hero character" recipe from 
 
 ## Alive meadow
 Grass sways in a gentle wind, bats flap across the moonlit sky, and the camera keeps the wizard clear of the spell bar.
+
+## Atmosphere
+Cracked mossy stone, flickering torches that light the ruin, glowing runes floating around the tower, low drifting mist and a moonlit pond to the left.
