@@ -145,14 +145,39 @@ const SFX={boom:()=>{noise(1.5,1200,50,.8);tone(110,.9,'sine',.5,0,30);},zap:()=
 // ---------- wizard ----------
 const wiz=new THREE.Group();wiz.position.set(0,0,5);scene.add(wiz);
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
-const robe=new THREE.Mesh(new THREE.ConeGeometry(.62,1.7,12),M(0x3c2a9a));robe.position.y=.85;robe.castShadow=true;wiz.add(robe);
-const trim=new THREE.Mesh(new THREE.TorusGeometry(.6,.05,6,20),M(0xffd36b,{metalness:.5}));trim.rotation.x=Math.PI/2;trim.position.y=.06;wiz.add(trim);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.26,14,12),M(0xf0c9a4));head.position.y=1.82;head.castShadow=true;wiz.add(head);
-const beard=new THREE.Mesh(new THREE.ConeGeometry(.22,.6,8),M(0xe8e6f4));beard.position.set(0,1.58,-.12);beard.rotation.x=-.2;wiz.add(beard);
-const brim=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,16),M(0x2a1d7a));brim.position.y=2.02;wiz.add(brim);
-const hat=new THREE.Mesh(new THREE.ConeGeometry(.34,1,12),M(0x2a1d7a));hat.position.set(0,2.5,.04);hat.rotation.x=-.18;hat.castShadow=true;wiz.add(hat);
-const star=new THREE.Mesh(new THREE.OctahedronGeometry(.09),new THREE.MeshBasicMaterial({color:0xffd36b}));star.position.set(0,2.3,-.28);wiz.add(star);
-const staff=new THREE.Group();staff.position.set(.62,.2,-.1);wiz.add(staff);
+// hero character: robe with folds, shoulders and arms, face, long beard, bent hat; every moving part is its own joint
+const ROBE=0x3c2a9a,ROBE2=0x5a43d6,GOLD=0xffd36b,SKIN=0xf0c9a4,WHITE=0xeeeaf8;
+const robeG=(()=>{const pr=[[.8,0],[.7,.35],[.5,.75],[.36,1.05],[.4,1.3],[.36,1.52],[.2,1.66]],pts=pr.map(p=>new THREE.Vector2(p[0],p[1])),g=new THREE.LatheGeometry(pts,28,0,Math.PI*2),p=g.attributes.position,col=new Float32Array(p.count*3),a=new THREE.Color(ROBE),b=new THREE.Color(ROBE2);
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),an=Math.atan2(z,x),f=1+Math.sin(an*9+y*1.5)*.05*(1-y/1.7)+Math.sin(an*5)*.02;p.setX(i,x*f);p.setZ(i,z*f);const t=Math.min(1,Math.max(0,y/1.7))*.55+Math.max(0,Math.sin(an*9+y*1.5))*.12;col[i*3]=a.r+(b.r-a.r)*t;col[i*3+1]=a.g+(b.g-a.g)*t;col[i*3+2]=a.b+(b.b-a.b)*t;}
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();return g;})();
+const robe=new THREE.Mesh(robeG,M(0xffffff,{vertexColors:true,side:THREE.DoubleSide}));robe.castShadow=true;wiz.add(robe);
+const trim=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,6,36),M(GOLD,{metalness:.5,roughness:.4}));trim.rotation.x=Math.PI/2;trim.position.y=.05;wiz.add(trim);
+const belt=new THREE.Mesh(new THREE.TorusGeometry(.4,.05,6,24),M(0x7a4a22));belt.rotation.x=Math.PI/2;belt.position.y=1.08;wiz.add(belt);
+const buckle=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.04),M(GOLD,{metalness:.6,roughness:.3}));buckle.position.set(0,1.08,-.41);wiz.add(buckle);
+const sash=new THREE.Mesh(new THREE.BoxGeometry(.1,.5,.025),M(0xd94a6a));sash.geometry.translate(0,-.25,0);sash.position.set(.12,1.06,-.42);wiz.add(sash);
+for(let i=0;i<5;i++){const st=new THREE.Mesh(new THREE.OctahedronGeometry(.055),new THREE.MeshBasicMaterial({color:GOLD}));const a=-1.0+i*.5;st.position.set(Math.sin(a)*(.6-.05*i%2),.36+(i%2)*.22,-Math.cos(a)*(.6-.05*i%2));st.scale.z=.4;st.lookAt(st.position.x*3,st.position.y,st.position.z*3);wiz.add(st);}
+const cape=new THREE.Mesh(new THREE.SphereGeometry(.5,20,10,0,Math.PI*2,0,Math.PI*.42),M(0x2a1d7a,{side:THREE.DoubleSide}));cape.scale.set(1,.9,.9);cape.position.y=1.38;cape.castShadow=true;wiz.add(cape);
+const headG=new THREE.Group();headG.position.y=1.84;wiz.add(headG);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.26,18,14),M(SKIN,{roughness:.6}));head.castShadow=true;headG.add(head);
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(0xe8b392));nose.scale.set(1,1.1,1.5);nose.position.set(0,-.02,-.27);headG.add(nose);
+const eyes=new THREE.Group();headG.add(eyes);[-1,1].forEach(sd=>{const w=new THREE.Mesh(new THREE.SphereGeometry(.052,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));w.position.set(sd*.1,.05,-.22);w.scale.z=.6;const pu=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),new THREE.MeshBasicMaterial({color:0x2a1a50}));pu.position.set(sd*.1,.05,-.255);const sp=new THREE.Mesh(new THREE.SphereGeometry(.01,6,4),new THREE.MeshBasicMaterial({color:0xffffff}));sp.position.set(sd*.1+.012,.065,-.275);eyes.add(w,pu,sp);
+  const br=new THREE.Mesh(new THREE.BoxGeometry(.13,.035,.05),M(WHITE));br.position.set(sd*.1,.13,-.225);br.rotation.z=-sd*.28;headG.add(br);});
+const must=new THREE.Group();headG.add(must);[-1,1].forEach(sd=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),M(WHITE));m.scale.set(1.5,.55,.8);m.position.set(sd*.07,-.1,-.26);m.rotation.z=sd*.35;must.add(m);});
+const beard=new THREE.Group();beard.position.set(0,-.12,-.12);headG.add(beard);
+{const g=new THREE.LatheGeometry([[.0,0],[.2,-.05],[.22,-.25],[.16,-.55],[.08,-.85],[.0,-1.05]].map(p=>new THREE.Vector2(p[0],p[1])),16),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),an=Math.atan2(p.getZ(i),p.getX(i));p.setX(i,p.getX(i)*(1+Math.sin(an*5+y*7)*.12));p.setZ(i,p.getZ(i)*.7);}g.computeVertexNormals();const bm=new THREE.Mesh(g,M(WHITE,{roughness:.9}));bm.scale.set(1,.7,1);beard.add(bm);}
+const hat=new THREE.Group();hat.position.set(0,.2,0);headG.add(hat);
+const brim=new THREE.Mesh(new THREE.CylinderGeometry(.56,.56,.045,28),M(0x2a1d7a));brim.position.y=.02;brim.geometry.translate(0,0,0);hat.add(brim);
+{const g=new THREE.CylinderGeometry(.03,.35,1.15,16,10,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+.575,k=y/1.15;p.setZ(i,p.getZ(i)+k*k*.55);p.setY(i,p.getY(i)-k*k*.15);p.setX(i,p.getX(i)+Math.sin(k*3)*.04);}g.computeVertexNormals();const c=new THREE.Mesh(g,M(0x2a1d7a,{side:THREE.DoubleSide}));c.position.y=.6;c.castShadow=true;hat.add(c);}
+const band=new THREE.Mesh(new THREE.TorusGeometry(.35,.04,6,24),M(GOLD,{metalness:.5,roughness:.4}));band.rotation.x=Math.PI/2;band.position.y=.1;hat.add(band);
+const star=new THREE.Mesh(new THREE.OctahedronGeometry(.085),new THREE.MeshBasicMaterial({color:GOLD}));star.position.set(0,.1,-.37);star.scale.z=.4;hat.add(star);
+// arms: a sleeve from shoulder to hand, hand on the staff; the other arm swings and rises when casting
+const sleeveMat=M(ROBE2),handMat=M(SKIN),SH_R=new THREE.Vector3(.42,1.5,-.02);
+const armR=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,1,10),sleeveMat);armR.geometry.translate(0,.5,0);armR.castShadow=true;wiz.add(armR);
+const handR=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),handMat);wiz.add(handR);
+const armLg=new THREE.Group();armLg.position.set(-.42,1.5,-.02);wiz.add(armLg);
+const armL=new THREE.Mesh(new THREE.CylinderGeometry(.11,.075,.62,10),sleeveMat);armL.position.y=-.31;armL.castShadow=true;armLg.add(armL);
+const handL=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),handMat);handL.position.y=-.66;armLg.add(handL);
+const staff=new THREE.Group();staff.position.set(.58,.15,-.3);wiz.add(staff);
 const rod=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,2.5,6),M(0x5a3a1e));rod.position.y=1.1;staff.add(rod);
 const orbMat=new THREE.MeshBasicMaterial({color:0xb79bff}),orb=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),orbMat);orb.position.y=2.4;staff.add(orb);
 const orbGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(190,160,255,1)','rgba(130,90,255,.4)'),depthWrite:false,blending:THREE.AdditiveBlending}));orbGlow.scale.set(1.3,1.3,1);orbGlow.position.y=2.4;staff.add(orbGlow);
@@ -287,7 +312,7 @@ function walk(dt){
   wiz.position.y=Math.abs(Math.sin(MV.step))*.16*clamp(spd/7,0,1)+Math.sin(t0*1.6)*.04;
   robe.rotation.z=lerp(robe.rotation.z,-MV.vx*.012*Math.cos(wiz.rotation.y)+Math.sin(MV.step)*.05*clamp(spd/7,0,1),clamp(dt*8,0,1));
   robe.rotation.x=lerp(robe.rotation.x,MV.vz*.012,clamp(dt*8,0,1));
-  hat.rotation.z=Math.sin(t0*1.4)*.04-MV.vx*.01;staff.position.y=.2+Math.abs(Math.sin(MV.step))*.05;
+  staff.position.y=.15+Math.abs(Math.sin(MV.step))*.05;
 }
 // ---------- input ----------
 function setPtr(e){ndc.x=e.clientX/innerWidth*2-1;ndc.y=-(e.clientY/innerHeight)*2+1;}
@@ -301,6 +326,27 @@ $('#begin').onclick=()=>{started=true;ac();$('#intro').classList.add('hide');$('
 // ---------- loop ----------
 buildBlocks();
 const clock=new THREE.Clock();let t0=0;
+
+// wizard animation: breathing, blinking, walk swing, a wind-up and follow-through on every cast, hat and beard that lag behind
+const WZ={blink:0,bt:2.5,hatV:0,beardV:0,prevVx:0,prevVz:0,w:0};
+const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_u=new THREE.Vector3(0,1,0);
+function animWiz(dt){
+  const spd=Math.hypot(MV.vx,MV.vz),mv=clamp(spd/7,0,1),k=staff.userData.kick||0,br=Math.sin(t0*1.7);
+  WZ.bt-=dt;if(WZ.bt<=0){WZ.blink=.14;WZ.bt=1.8+Math.random()*3;}WZ.blink=Math.max(0,WZ.blink-dt);eyes.scale.y=WZ.blink>0?.1:1;
+  cape.scale.y=.9+br*.012;robe.scale.set(1+br*.008,1+br*.012,1+br*.008);headG.position.y=1.84+br*.012;
+  headG.rotation.x=lerp(headG.rotation.x,-.08*mv+k*.25,clamp(dt*8,0,1));headG.rotation.z=lerp(headG.rotation.z,Math.sin(t0*.8)*.04,clamp(dt*4,0,1));
+  // lag: the hat tip and beard are pushed the opposite way to how he accelerates, then spring back
+  const ax=(MV.vx-WZ.prevVx)/Math.max(dt,.001),az=(MV.vz-WZ.prevVz)/Math.max(dt,.001);WZ.prevVx=MV.vx;WZ.prevVz=MV.vz;
+  const lx=-(ax*Math.cos(wiz.rotation.y)-az*Math.sin(wiz.rotation.y))*.0035,lz=(ax*Math.sin(wiz.rotation.y)+az*Math.cos(wiz.rotation.y))*.0035;
+  WZ.hatV+=((lz-hat.rotation.x)*60-WZ.hatV*7)*dt;hat.rotation.x+=WZ.hatV*dt;hat.rotation.x=clamp(hat.rotation.x,-.6,.6);
+  WZ.beardV+=((lz*.7-beard.rotation.x)*50-WZ.beardV*6)*dt;beard.rotation.x+=WZ.beardV*dt;beard.rotation.x=clamp(beard.rotation.x,-.7,.7);beard.rotation.z=lerp(beard.rotation.z,lx*1.2+Math.sin(t0*1.3)*.03,clamp(dt*6,0,1));
+  hat.rotation.z=lerp(hat.rotation.z,lx+Math.sin(t0*1.1)*.03,clamp(dt*6,0,1));
+  // arms: right hand holds the staff, left arm swings with the steps and flings up when casting
+  _a.copy(SH_R);_b.set(0,.95,0).applyEuler(staff.rotation).add(staff.position);
+  const d=_b.clone().sub(_a),len=d.length();armR.position.copy(_a);armR.scale.set(1,len,1);armR.quaternion.setFromUnitVectors(_u,d.normalize());handR.position.copy(_b);
+  armLg.rotation.x=lerp(armLg.rotation.x,Math.sin(MV.step)*.7*mv+Math.sin(t0*1.7)*.03-k*1.9,clamp(dt*14,0,1));armLg.rotation.z=lerp(armLg.rotation.z,.12+k*.5,clamp(dt*10,0,1));
+  const lean=lerp(0,-.12,Math.min(1,k*1.5));wiz.children.forEach(()=>{});robe.rotation.x+=lean*clamp(dt*12,0,1)*0;
+}
 function frame(){
   const dt=Math.min(.033,clock.getDelta());t0+=dt;
   cool=Math.max(0,cool-dt);[...bar.children].forEach((b,i)=>{b.lastChild.style.transform='scaleY('+(i===cur?cool/coolMax:0)+')';});
@@ -308,7 +354,7 @@ function frame(){
   stepStars(dt);physics(dt);physics(dt);updateProj(dt);updateParticles(dt);aim();
   reticle.scale.setScalar(1+Math.sin(t0*6)*.08);reticle.material.color.set(SP[cur].c);
   {let d=(wiz.userData.yaw??Math.PI)-wiz.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));wiz.rotation.y+=d*clamp(dt*8,0,1);}walk(dt);
-  const k=staff.userData.kick||0;staff.userData.kick=Math.max(0,k-dt*4);staff.rotation.x=-k*.9;
+  {const k=staff.userData.kick||0;staff.userData.kick=Math.max(0,k-dt*3);const e=k>.7?(1-k)/.3:k;staff.rotation.x=-(k>.7?-.35*(1-e):k*.9);staff.position.z=-.3-k*.18;}animWiz(dt);
   orbMat.color.setHSL(.72,.9,.7+Math.sin(t0*4)*.08);
   if(!casting||cur!==6){rune.material.opacity=Math.max(0,rune.material.opacity-dt*1.5);}
   rings.forEach((r,i)=>{r.r+=r.speed*dt;r.m.scale.setScalar(r.r);r.m.material.opacity=Math.max(0,1-r.r/r.max);if(r.r>=r.max){scene.remove(r.m);rings.splice(i,1);}});
