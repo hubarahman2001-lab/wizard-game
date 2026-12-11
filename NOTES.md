@@ -7,3 +7,5 @@ Tested only with a fake mouse and a software renderer; try it on a phone.
 - Meadow now alive: grass sways in the wind, bats flap across the moon, wizard sits higher on screen above the spell bar. Test: open, watch grass and sky; walk with WASD.
 
 - Atmosphere: flickering torches with real light, floating glowing runes around the tower, drifting mist layers, mossy cracked stone texture, moonlit pond (west side). Test: open and walk left to see the pond.
+
+- Wizard redone: flowing cape with glowing star constellation and gold trim that sways, bell sleeves with gold cuffs, star-and-moon hat with curled brim, gold-ringed staff with prongs, cool rim light.
