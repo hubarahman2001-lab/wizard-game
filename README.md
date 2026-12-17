@@ -9,6 +9,9 @@ Walk the wizard around with the on-screen stick or W A S D. A moonlit meadow wit
 
 The bundled Three.js library in `vendor/` keeps its own licence (`vendor/THREE-LICENSE.txt`).
 
+## Textures
+The tower stone (Rock064) and the meadow ground (Ground037) are photo-scanned textures from ambientCG, licence CC0 (free for any use, including commercial). Files are in `textures/`, with a note in `textures/CREDITS.txt`.
+
 ## Fonts
 Fonts are bundled in `fonts/` (free, SIL Open Font Licence), so the app makes no outside font requests.
 

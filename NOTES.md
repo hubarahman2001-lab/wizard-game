@@ -11,3 +11,5 @@ Tested only with a fake mouse and a software renderer; try it on a phone.
 - Wizard redone: flowing cape with glowing star constellation and gold trim that sways, bell sleeves with gold cuffs, star-and-moon hat with curled brim, gold-ringed staff with prongs, cool rim light.
 
 - Real grass tufts (curved blades) replace the thin spikes; bigger fire and frost hits with a rising fire column and extra rings; wizard has a bigger head, cheeks and a mouth that opens when casting; pond toned to deep blue water. Test: cast spell 1 at the ground.
+
+- 17 Dec: real stone-wall and mossy-ground textures (ambientCG CC0) replace the painted ones on the tower and meadow, with normal and roughness maps. The painted texture shows for a split second while the files load. Test: open the page, press Enter, look at the tower and the ground.

@@ -34,7 +34,7 @@ function noiseTex(base,vary,rep,size=256,line){const c=document.createElement('c
   for(let i=0;i<size*size/6;i++){x.fillStyle='rgba('+vary+','+rnd(.05,.2)+')';x.fillRect(rnd(0,size),rnd(0,size),rnd(1,3),rnd(1,3));}
   if(line){x.strokeStyle=line;x.lineWidth=5;x.strokeRect(0,0,size,size);}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshStandardMaterial({map:noiseTex('#26402f','110,170,120',40),roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const groundMat=new THREE.MeshStandardMaterial({map:noiseTex('#26402f','110,170,120',40),roughness:1}),ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const dm=new THREE.Object3D(),GT={value:0};
 (function meadow(){
   const n=1500,g=(()=>{const pos=[],nor=[],col=[],B=7,SG=4;for(let b=0;b<B;b++){const a=b/B*6.283+rnd(-.3,.3),dx=Math.cos(a),dz=Math.sin(a),h=.42+rnd(0,.18),lean=rnd(.06,.2),w=rnd(.045,.07);
@@ -91,6 +91,12 @@ function stoneTex(){const S=256,c=document.createElement('canvas');c.width=c.hei
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
 const stoneMap=stoneTex();
 const blockGeo=new THREE.BoxGeometry(.97,.97,.97),blockMat=new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:2.2,roughness:.88,color:0xffffff});
+// Real photo-scanned textures (ambientCG, CC0). The painted textures above show until these finish loading.
+const texL=new THREE.TextureLoader(),loadT=(f,srgb,rep)=>{const t=texL.load('textures/'+f+'.jpg',()=>{blockMat.needsUpdate=true;groundMat.needsUpdate=true});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(rep,rep);return t;};
+{const rc=loadT('rock_color',true,.5),rn=loadT('rock_normal',false,.5),rr=loadT('rock_rough',false,.5);
+ Object.assign(blockMat,{map:rc,normalMap:rn,roughnessMap:rr,bumpMap:null,color:new THREE.Color(0xe4e9ff),roughness:1});blockMat.normalScale.set(1.2,1.2);}
+{const gc=loadT('ground_color',true,26),gn=loadT('ground_normal',false,26),gr=loadT('ground_rough',false,26);
+ Object.assign(groundMat,{map:gc,normalMap:gn,roughnessMap:gr,color:new THREE.Color(0x9fb6b4),roughness:1});}
 let blocks=[],heights=new Map(),mesh=null;
 function layout(){
   const L=[],add=(x,y,z)=>L.push([x,y,z]);
