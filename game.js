@@ -4,6 +4,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
 
 // ---------- renderer, sky, light ----------
@@ -247,6 +248,25 @@ const orbMat=new THREE.MeshBasicMaterial({color:0xb79bff}),orb=new THREE.Mesh(ne
 const orbGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(190,160,255,1)','rgba(130,90,255,.4)'),depthWrite:false,blending:THREE.AdditiveBlending}));orbGlow.scale.set(1.3,1.3,1);orbGlow.position.y=2.4;staff.add(orbGlow);
 const orbLight=new THREE.PointLight(0x9a7bff,2.5,12,2);orbLight.position.y=2.4;staff.add(orbLight);
 const rimL=new THREE.PointLight(0x9fc0ff,9,7,1.6);rimL.position.set(.5,2.4,-2.2);wiz.add(rimL);
+// hero model: KayKit Mage (CC0, Kay Lousberg) recoloured to the meadow palette, wearing the beard above, with real idle, walk, run and spell moves.
+// The code-built wizard shows until the file loads, and stays as the fallback if it can't load.
+const MS=1.2,A={},LOW={},UP=/spine|chest|arm|wrist|hand|head/,grip=new THREE.Group(),TILT=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.1,0,-.12)),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion();
+let mage=null,mixer=null,castA=null,castW=0;
+new GLTFLoader().load('models/mage.glb',g=>{
+  mage=g.scene;mage.scale.setScalar(MS);mage.rotation.y=Math.PI;mage.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});
+  wiz.children.forEach(o=>{if(o!==staff&&o!==rimL)o.visible=false;});wiz.add(mage);mage.updateMatrixWorld(true);
+  const off=new THREE.Group();off.position.set(-.58/MS,-1.1/MS,.3/MS);off.scale.setScalar(1/MS);off.add(staff);grip.add(off);mage.getObjectByName('2H_Staff').add(grip); // staff grip in his right hand
+  const head=mage.getObjectByName('head'),chin=new THREE.Group(),inv=head.matrixWorld.clone().invert().multiply(mage.matrixWorld);
+  chin.applyMatrix4(inv.multiply(new THREE.Matrix4().compose(new THREE.Vector3(0,1.58,0),new THREE.Quaternion(0,1,0,0),new THREE.Vector3(1.73,1.73,1.73))));
+  beard.scale.y=.5;beard.position.z=-.25;chin.add(beard,must);head.add(chin);mage.getObjectByName('Mage_Hat').scale.setScalar(.9);
+  {const kc=mage.getObjectByName('Mage_Cape'),p=kc.geometry.attributes.position,uv=new Float32Array(p.count*2); // the glowing constellation cape, mapped onto his cape
+    for(let i=0;i<p.count;i++){uv[i*2]=(p.getX(i)+.49)/.98;uv[i*2+1]=(p.getY(i)+1.16)/1.18;}kc.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));kc.material=cape.material;}
+  mixer=new THREE.AnimationMixer(mage);
+  g.animations.forEach(c=>{const part=up=>new THREE.AnimationClip(c.name+(up?'':'_low'),c.duration,c.tracks.filter(t=>UP.test(t.name)===up));
+    if(/^(Idle|Walking_A|Running_A)$/.test(c.name)){A[c.name]=mixer.clipAction(c).play();LOW[c.name]=mixer.clipAction(part(false)).play();}
+    else A[c.name]=mixer.clipAction(part(true)); // spells move only the upper body, so the legs keep walking
+  });
+});
 const flashL=new THREE.PointLight(0xffffff,0,70,1.6);scene.add(flashL);
 let flashI=0;
 function flashAt(x,y,z,col,i){flashL.position.set(x,y,z);flashL.color.set(col);flashI=i;}
@@ -289,7 +309,7 @@ function aim(){
 function nearBlocks(c,r,f){const r2=r*r;for(const b of blocks){if(b.st===4)continue;const dx=b.x-c.x,dy=b.y-c.y,dz=b.z-c.z,d2=dx*dx+dy*dy+dz*dz;if(d2<r2)f(b,Math.sqrt(d2),dx,dy,dz);}}
 const staffTip=()=>{const v=new THREE.Vector3(0,2.4,0);staff.localToWorld(v);return v;};
 function cast(){
-  if(cool>0||casting)return;const s=SP[cur];cool=coolMax=s.cd;staff.userData.kick=1;
+  if(cool>0||casting)return;const s=SP[cur];cool=coolMax=s.cd;staff.userData.kick=1;mageCast(cur);
   const dir=target.clone().sub(wiz.position);wiz.userData.yaw=Math.atan2(dir.x,dir.z)+Math.PI;
   ac();SFX.cast();
   if(cur===0||cur===1)projs.push({k:cur,p:staffTip(),to:target.clone(),v:cur===0?46:54});
@@ -375,7 +395,7 @@ function walk(dt){
   const spd=Math.hypot(MV.vx,MV.vz);
   if(spd>.6){wiz.userData.yaw=Math.atan2(MV.vx,MV.vz)+Math.PI;MV.step+=dt*spd*1.5;MV.dust-=dt;
     if(MV.dust<=0){MV.dust=.09;emit(wiz.position.x,.12,wiz.position.z,2,{sp:1.6,col:[.55,.6,.9],s:.7,life:.7,grav:0,drag:2});emit(wiz.position.x,.15,wiz.position.z,1,{sp:.8,col:[1,.85,.45],s:.5,life:1,grav:-.2,drag:1.5});}}
-  wiz.position.y=Math.abs(Math.sin(MV.step))*.16*clamp(spd/7,0,1)+Math.sin(t0*1.6)*.04;
+  wiz.position.y=mage?0:Math.abs(Math.sin(MV.step))*.16*clamp(spd/7,0,1)+Math.sin(t0*1.6)*.04;
   robe.rotation.z=lerp(robe.rotation.z,-MV.vx*.012*Math.cos(wiz.rotation.y)+Math.sin(MV.step)*.05*clamp(spd/7,0,1),clamp(dt*8,0,1));
   robe.rotation.x=lerp(robe.rotation.x,MV.vz*.012,clamp(dt*8,0,1));
   staff.position.y=.15+Math.abs(Math.sin(MV.step))*.05;
@@ -413,6 +433,20 @@ function animWiz(dt){
   armLg.rotation.x=lerp(armLg.rotation.x,Math.sin(MV.step)*.7*mv+Math.sin(t0*1.7)*.03-k*1.9,clamp(dt*14,0,1));armLg.rotation.z=lerp(armLg.rotation.z,.12+k*.5,clamp(dt*10,0,1));
   const lean=lerp(0,-.12,Math.min(1,k*1.5));wiz.children.forEach(()=>{});robe.rotation.x+=lean*clamp(dt*12,0,1)*0;
 }
+// hero moves: idle, walk and run blend by speed; a spell plays on the upper body over them, then fades out
+function animMage(dt){
+  const spd=Math.hypot(MV.vx,MV.vz),w=clamp(spd/2.5,0,1),r=clamp((spd-3)/3.5,0,1),W=[1-w,w*(1-r),w*r];
+  if(castA){castA.t+=dt;castW=castA.t<castA.d-.25?Math.min(1,castW+dt*10):Math.max(0,castW-dt*4);castA.a.weight=castW;if(castW===0){castA.a.stop();castA=null;}}
+  ['Idle','Walking_A','Running_A'].forEach((n,i)=>{A[n].weight=W[i]*(1-castW);LOW[n].weight=W[i]*castW;LOW[n].time=A[n].time;});
+  A.Walking_A.timeScale=LOW.Walking_A.timeScale=clamp(spd/3,.6,1.5);A.Running_A.timeScale=LOW.Running_A.timeScale=clamp(spd/7,.6,1.3);
+  staff.position.set(.58,.15,-.3);staff.rotation.x=0;beard.rotation.x=lerp(beard.rotation.x,-.35*r,clamp(dt*6,0,1));
+  mixer.update(dt);
+  // the moves hold the staff like a wand; keep it upright like a walking staff, and let spells point it
+  _q2.copy(wiz.quaternion).multiply(TILT);grip.parent.getWorldQuaternion(_q).invert().multiply(_q2);grip.quaternion.identity().slerp(_q,1-castW);
+}
+function mageCast(i){if(!mixer)return;if(castA)castA.a.stop();
+  const a=A[['Spellcast_Shoot','Spellcast_Shoot','Spellcast_Raise','Spellcast_Shoot','2H_Melee_Attack_Chop','Spellcast_Raise','Spellcast_Long'][i]];
+  a.reset().setLoop(THREE.LoopOnce,1).play();a.clampWhenFinished=true;a.timeScale=i===6?a.getClip().duration/1.9:1.3;a.weight=castW;castA={a,t:0,d:a.getClip().duration/a.timeScale};}
 function frame(){
   const dt=Math.min(.033,clock.getDelta());t0+=dt;
   cool=Math.max(0,cool-dt);[...bar.children].forEach((b,i)=>{b.lastChild.style.transform='scaleY('+(i===cur?cool/coolMax:0)+')';});
@@ -421,7 +455,7 @@ function frame(){
   stepStars(dt);physics(dt);physics(dt);updateProj(dt);updateParticles(dt);aim();
   reticle.scale.setScalar(1+Math.sin(t0*6)*.08);reticle.material.color.set(SP[cur].c);
   {let d=(wiz.userData.yaw??Math.PI)-wiz.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));wiz.rotation.y+=d*clamp(dt*8,0,1);}walk(dt);
-  {const k=staff.userData.kick||0;staff.userData.kick=Math.max(0,k-dt*3);const e=k>.7?(1-k)/.3:k;staff.rotation.x=-(k>.7?-.35*(1-e):k*.9);staff.position.z=-.3-k*.18;}animWiz(dt);
+  {const k=staff.userData.kick||0;staff.userData.kick=Math.max(0,k-dt*3);const e=k>.7?(1-k)/.3:k;staff.rotation.x=-(k>.7?-.35*(1-e):k*.9);staff.position.z=-.3-k*.18;}mixer?animMage(dt):animWiz(dt);
   orbMat.color.setHSL(.72,.9,.7+Math.sin(t0*4)*.08);
   if(!casting||cur!==6){rune.material.opacity=Math.max(0,rune.material.opacity-dt*1.5);}
   rings.forEach((r,i)=>{r.r+=r.speed*dt;r.m.scale.setScalar(r.r);r.m.material.opacity=Math.max(0,1-r.r/r.max);if(r.r>=r.max){scene.remove(r.m);rings.splice(i,1);}});

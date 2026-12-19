@@ -1,0 +1,6 @@
+mage.glb: the Mage from "KayKit - Character Pack: Adventurers" 1.0 by Kay Lousberg (www.kaylousberg.com),
+licence CC0 1.0 (public domain, free for any use including commercial; no credit required, given here as thanks).
+https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+Changed for Wizard's Meadow: colours repainted to the meadow's indigo and gold with silver-white hair,
+book, wand and staff meshes removed, and only 7 of the 76 moves kept (Idle, Walking_A, Running_A,
+Spellcast_Shoot, Spellcast_Raise, Spellcast_Long, 2H_Melee_Attack_Chop).

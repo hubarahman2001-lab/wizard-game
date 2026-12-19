@@ -12,6 +12,9 @@ The bundled Three.js library in `vendor/` keeps its own licence (`vendor/THREE-L
 ## Textures
 The tower stone (Rock064) and the meadow ground (Ground037) are photo-scanned textures from ambientCG, licence CC0 (free for any use, including commercial). Files are in `textures/`, with a note in `textures/CREDITS.txt`.
 
+## Hero model
+The wizard is the Mage from KayKit's Adventurers character pack by Kay Lousberg (CC0, free for any use including commercial), repainted in the meadow's indigo and gold, wearing the old wizard's white beard and glowing constellation cape, with real idle, walk, run and spell moves. Details in `models/CREDITS.txt`. The code-built wizard shows while the model loads.
+
 ## Fonts
 Fonts are bundled in `fonts/` (free, SIL Open Font Licence), so the app makes no outside font requests.
 
