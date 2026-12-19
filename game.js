@@ -248,19 +248,20 @@ const orbMat=new THREE.MeshBasicMaterial({color:0xb79bff}),orb=new THREE.Mesh(ne
 const orbGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(190,160,255,1)','rgba(130,90,255,.4)'),depthWrite:false,blending:THREE.AdditiveBlending}));orbGlow.scale.set(1.3,1.3,1);orbGlow.position.y=2.4;staff.add(orbGlow);
 const orbLight=new THREE.PointLight(0x9a7bff,2.5,12,2);orbLight.position.y=2.4;staff.add(orbLight);
 const rimL=new THREE.PointLight(0x9fc0ff,9,7,1.6);rimL.position.set(.5,2.4,-2.2);wiz.add(rimL);
-// hero model: KayKit Mage (CC0, Kay Lousberg) recoloured to the meadow palette, wearing the beard above, with real idle, walk, run and spell moves.
+// hero model: an AI-made wizard (Qwen-Image picture, TRELLIS.2 model) fitted to the KayKit Mage's skeleton (CC0, Kay Lousberg), with its real idle, walk, run and spell moves.
 // The code-built wizard shows until the file loads, and stays as the fallback if it can't load.
 const MS=1.2,A={},LOW={},UP=/spine|chest|arm|wrist|hand|head/,grip=new THREE.Group(),TILT=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.1,0,-.12)),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion();
 let mage=null,mixer=null,castA=null,castW=0;
-new GLTFLoader().load('models/mage.glb',g=>{
+new GLTFLoader().load('models/wizard-ai.glb',g=>{
   mage=g.scene;mage.scale.setScalar(MS);mage.rotation.y=Math.PI;mage.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});
   wiz.children.forEach(o=>{if(o!==staff&&o!==rimL)o.visible=false;});wiz.add(mage);mage.updateMatrixWorld(true);
   const off=new THREE.Group();off.position.set(-.58/MS,-1.1/MS,.3/MS);off.scale.setScalar(1/MS);off.add(staff);grip.add(off);mage.getObjectByName('2H_Staff').add(grip); // staff grip in his right hand
+  if(!mage.getObjectByName('Wizard_AI')){ // the KayKit Mage wears the code beard and constellation cape; the AI wizard brings his own
   const head=mage.getObjectByName('head'),chin=new THREE.Group(),inv=head.matrixWorld.clone().invert().multiply(mage.matrixWorld);
   chin.applyMatrix4(inv.multiply(new THREE.Matrix4().compose(new THREE.Vector3(0,1.58,0),new THREE.Quaternion(0,1,0,0),new THREE.Vector3(1.73,1.73,1.73))));
   beard.scale.y=.5;beard.position.z=-.25;chin.add(beard,must);head.add(chin);mage.getObjectByName('Mage_Hat').scale.setScalar(.9);
   {const kc=mage.getObjectByName('Mage_Cape'),p=kc.geometry.attributes.position,uv=new Float32Array(p.count*2); // the glowing constellation cape, mapped onto his cape
-    for(let i=0;i<p.count;i++){uv[i*2]=(p.getX(i)+.49)/.98;uv[i*2+1]=(p.getY(i)+1.16)/1.18;}kc.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));kc.material=cape.material;}
+    for(let i=0;i<p.count;i++){uv[i*2]=(p.getX(i)+.49)/.98;uv[i*2+1]=(p.getY(i)+1.16)/1.18;}kc.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));kc.material=cape.material;}}
   mixer=new THREE.AnimationMixer(mage);
   g.animations.forEach(c=>{const part=up=>new THREE.AnimationClip(c.name+(up?'':'_low'),c.duration,c.tracks.filter(t=>UP.test(t.name)===up));
     if(/^(Idle|Walking_A|Running_A)$/.test(c.name)){A[c.name]=mixer.clipAction(c).play();LOW[c.name]=mixer.clipAction(part(false)).play();}
